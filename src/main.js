@@ -4,13 +4,72 @@
    ========================================================================== */
 
 import { initHeroScene, toggleWireframe, switchGeometryCore, triggerParticleBurst, updateHeroThemeColor } from './three/heroScene.js';
-import { initSkillUniverse, SKILL_DATA, setLayout } from './three/skillUniverse.js';
+import { initSkillUniverse, setLayout } from './three/skillUniverse.js';
 import { initPlayground, setPlaygroundGeometry, setPlaygroundColor, setPlaygroundSpeed, setPlaygroundMetalness, setPlaygroundRoughness, togglePlaygroundWireframe, spawnStudioParticles } from './three/playground.js';
-import { initProjectMini3D, updateProjectMiniColors } from './three/project3D.js';
-import { toggleAudio, playHoverSound, playClickSound, playWarpSound, isAudioEnabled } from './utils/audio.js';
-import { THEMES, getNextTheme } from './utils/themeManager.js';
+import { initProjectMini3D, attachMini3DToBanner, updateProjectMiniColors } from './three/project3D.js';
+import { toggleAudio, playHoverSound, playClickSound, playWarpSound } from './utils/audio.js';
+import { getNextTheme } from './utils/themeManager.js';
 
 let currentThemeKey = 'dark';
+
+const projectDetails = {
+  'portfolio-mern': {
+    title: 'portfolio-mern',
+    badge: '3D Portfolio',
+    desc: 'Interactive 3D WebGL developer portfolio built with Three.js, Vite, and live GitHub API integration featuring a 3D skill universe, interactive 3D studio, and dynamic repo syncing.',
+    repo: 'https://github.com/vishnuvardhan077/portfolio-mern',
+    live: 'https://vishnuvardhan077.github.io/portfolio-mern/',
+    tags: ['JavaScript', 'Three.js', 'WebGL', 'Vite', 'GitHub Pages']
+  },
+  'simple-calculator': {
+    title: 'simple-calculator',
+    badge: 'Web App',
+    desc: 'Clean, responsive web calculator built with HTML5, CSS3, and JavaScript, hosted live on GitHub Pages for fast arithmetic in any browser.',
+    repo: 'https://github.com/vishnuvardhan077/simple-calculator',
+    live: 'https://vishnuvardhan077.github.io/simple-calculator/',
+    tags: ['HTML5', 'CSS3', 'JavaScript', 'GitHub Pages']
+  },
+  'bank_management_system': {
+    title: 'bank_management_system',
+    badge: 'Java OOP',
+    desc: 'Java object-oriented banking application implementing a BankAccount class with auto-generated account IDs, formatted bank account numbers, holder info, and balance operations.',
+    repo: 'https://github.com/vishnuvardhan077/bank_management_system',
+    live: '',
+    tags: ['Java', 'OOP', 'Banking Logic', 'Collections']
+  },
+  'Student_Course_Management_System': {
+    title: 'Student Course Management System',
+    badge: 'Java App',
+    desc: 'Modular Java application featuring Admin, Student, Course, and StudentManagementSystem classes for course enrollments, grade processing, and academic records.',
+    repo: 'https://github.com/vishnuvardhan077/Student_Course_Management_System',
+    live: '',
+    tags: ['Java', 'OOP Architecture', 'Management System']
+  },
+  'Mini-project': {
+    title: 'Mini-project (Course Portal)',
+    badge: 'Portal',
+    desc: 'Course registration portal project containing system documentation and implementation modules for student course workflows.',
+    repo: 'https://github.com/vishnuvardhan077/Mini-project',
+    live: '',
+    tags: ['Web Portal', 'Course Registration', 'Documentation']
+  },
+  'java-project': {
+    title: 'java-project Repository',
+    badge: 'Java Core',
+    desc: 'Core Java repository containing object-oriented programming exercises, algorithms, and foundational problem-solving code.',
+    repo: 'https://github.com/vishnuvardhan077/java-project',
+    live: '',
+    tags: ['Java Core', 'Algorithms', 'Data Structures']
+  },
+  'cricket-extension': {
+    title: 'Cricket Hub Chrome Extension',
+    badge: 'Extension',
+    desc: 'Manifest V3 Google Chrome Extension delivering real-time cricket scores, team schedules, custom new tab widgets, and background notifications.',
+    repo: '',
+    live: '',
+    tags: ['JavaScript ES6+', 'Manifest V3', 'HTML5/CSS3', 'Storage API']
+  }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   initWelcomePortal();
@@ -61,17 +120,15 @@ function initCustomCursor() {
     blur.style.top = `${e.clientY}px`;
   });
 
-  const interactables = document.querySelectorAll('a, button, input, textarea, .tilt-card, .btn-chip');
-  interactables.forEach(el => {
-    el.addEventListener('mouseenter', () => {
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest('a, button, input, textarea, .tilt-card, .btn-chip')) {
       cursor.style.width = '24px';
       cursor.style.height = '24px';
       playHoverSound();
-    });
-    el.addEventListener('mouseleave', () => {
+    } else {
       cursor.style.width = '10px';
       cursor.style.height = '10px';
-    });
+    }
   });
 }
 
@@ -153,7 +210,7 @@ function initHeroSection() {
   if (shapeBtn) {
     shapeBtn.addEventListener('click', () => {
       playWarpSound();
-      const geo = switchGeometryCore();
+      switchGeometryCore();
       shapeBtn.querySelector('i').className = 'fa-solid fa-sync fa-spin';
       setTimeout(() => {
         shapeBtn.querySelector('i').className = 'fa-solid fa-shapes';
@@ -168,10 +225,10 @@ function initTypewriter() {
   if (!typewriter) return;
 
   const phrases = [
+    'AI & ML Portfolio',
+    'Java & Python Projects',
     '3D Web Experiences',
-    'Full-Stack MERN Apps',
-    'WebGL Graphics & Shaders',
-    'Interactive Tools'
+    'DSA & Robotics Explorer'
   ];
 
   let phraseIdx = 0;
@@ -250,34 +307,79 @@ function updateSkillDetailCard(skill) {
 }
 
 /* 3D Tilt Card Effect */
-function init3DTiltCards() {
-  const cards = document.querySelectorAll('.tilt-card');
+function bindTiltCard(card) {
+  if (!card || card.dataset.tiltBound === 'true') return;
+  card.dataset.tiltBound = 'true';
 
-  cards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
 
-      const rotateX = ((y - centerY) / centerY) * -12;
-      const rotateY = ((x - centerX) / centerX) * 12;
+    const rotateX = ((y - centerY) / centerY) * -12;
+    const rotateY = ((x - centerX) / centerX) * 12;
 
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    });
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+  });
 
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
   });
 }
 
-/* Project Filter Handling */
+function init3DTiltCards() {
+  document.querySelectorAll('.tilt-card').forEach(bindTiltCard);
+}
+
+/* Project Filter & Modal Handling */
+function openProjectModal(id) {
+  const modal = document.getElementById('project-modal');
+  const modalTitle = document.getElementById('modal-title');
+  const modalBadge = document.getElementById('modal-badge');
+  const modalDesc = document.getElementById('modal-desc');
+  const modalRepo = document.getElementById('modal-repo-link');
+  const modalLive = document.getElementById('modal-live-link');
+  const tagsContainer = document.getElementById('modal-tags');
+
+  const details = projectDetails[id];
+  if (!details || !modal) return;
+
+  playWarpSound();
+  if (modalTitle) modalTitle.textContent = details.title;
+  if (modalBadge) modalBadge.textContent = details.badge || 'GitHub Repo';
+  if (modalDesc) modalDesc.textContent = details.desc;
+
+  if (modalRepo) {
+    if (details.repo) {
+      modalRepo.href = details.repo;
+      modalRepo.classList.remove('hidden');
+    } else {
+      modalRepo.classList.add('hidden');
+    }
+  }
+
+  if (modalLive) {
+    if (details.live) {
+      modalLive.href = details.live;
+      modalLive.classList.remove('hidden');
+    } else {
+      modalLive.classList.add('hidden');
+    }
+  }
+
+  if (tagsContainer) {
+    tagsContainer.innerHTML = details.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  }
+
+  modal.classList.remove('hidden');
+}
+
 function initProjectFilters() {
   const filterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('.project-card');
+  const projectsGrid = document.getElementById('projects-grid');
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -286,6 +388,7 @@ function initProjectFilters() {
       btn.classList.add('active');
 
       const filter = btn.getAttribute('data-filter');
+      const projectCards = document.querySelectorAll('.project-card');
 
       projectCards.forEach(card => {
         const cat = card.getAttribute('data-category');
@@ -300,96 +403,136 @@ function initProjectFilters() {
     });
   });
 
-  const inspectBtns = document.querySelectorAll('.inspect-project-btn');
+  if (projectsGrid) {
+    projectsGrid.addEventListener('click', (e) => {
+      const inspectBtn = e.target.closest('.inspect-project-btn');
+      if (inspectBtn) {
+        openProjectModal(inspectBtn.getAttribute('data-id'));
+      }
+    });
+  }
+
   const modal = document.getElementById('project-modal');
-  const modalTitle = document.getElementById('modal-title');
-  const modalDesc = document.getElementById('modal-desc');
-  const modalRepo = document.getElementById('modal-repo-link');
   const closeBtn = document.getElementById('modal-close-btn');
   const dismissBtn = document.getElementById('modal-dismiss-btn');
 
-  const projectDetails = {
-    'portfolio-mern': {
-      title: 'portfolio-mern',
-      desc: 'Full-Stack MERN Developer Portfolio application featuring responsive design, REST API integration, MongoDB database schemas, and dynamic project showcase.',
-      repo: 'https://github.com/vishnuvardhan077/portfolio-mern',
-      tags: ['MongoDB', 'Express', 'React', 'Node.js', 'REST API']
-    },
-    'Student_Course_Management_System': {
-      title: 'Student Course Management System',
-      desc: 'System application developed in Java for managing student course enrollments, grade processing, professor allocations, and academic reports.',
-      repo: 'https://github.com/vishnuvardhan077/Student_Course_Management_System',
-      tags: ['Java', 'OOP Architecture', 'Data Structures', 'Database']
-    },
-    'cricket-extension': {
-      title: 'Cricket Hub Chrome Extension',
-      desc: 'Manifest v3 Google Chrome Extension providing live match scores, team schedules, custom new tab widgets, and background score notifications.',
-      repo: '#',
-      tags: ['JavaScript ES6+', 'Manifest V3', 'HTML5/CSS3', 'Storage API']
-    },
-    'Mini-project': {
-      title: 'Mini-project Application',
-      desc: 'Modular full-stack application exploring state management, component lifecycles, and rapid API integrations.',
-      repo: 'https://github.com/vishnuvardhan077/Mini-project',
-      tags: ['JavaScript', 'React', 'Node.js', 'Web API']
-    },
-    'java-project': {
-      title: 'java-project Repository',
-      desc: 'Core Java repository containing algorithmic challenges, clean software architecture, object-oriented concepts, and data structures.',
-      repo: 'https://github.com/vishnuvardhan077/java-project',
-      tags: ['Java Core', 'Algorithms', 'Data Structures']
-    }
+  if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  if (dismissBtn && modal) dismissBtn.addEventListener('click', () => modal.classList.add('hidden'));
+}
+
+function classifyRepoCategory(repo) {
+  const lang = (repo.language || '').toLowerCase();
+  const name = (repo.name || '').toLowerCase();
+  if (name.includes('extension')) return 'extension';
+  if (lang === 'java' || name.includes('java') || name.includes('bank') || name.includes('student')) return 'java';
+  return 'mern';
+}
+
+function createRepoCard(repo) {
+  const category = classifyRepoCategory(repo);
+  const card = document.createElement('div');
+  card.className = 'project-card glass-panel tilt-card';
+  card.setAttribute('data-category', category);
+  card.setAttribute('data-id', repo.name);
+
+  const lang = repo.language || (category === 'java' ? 'Java' : 'Web');
+  const desc = repo.description && repo.description !== repo.name
+    ? repo.description
+    : `GitHub repository by Vishnu Vardhan (${lang}).`;
+  const liveBtn = repo.homepage
+    ? `<a href="${repo.homepage}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>`
+    : '';
+  const starsTag = repo.stargazers_count > 0
+    ? `<span class="tag"><i class="fa-solid fa-star" style="color:#f59e0b;"></i> ${repo.stargazers_count}</span>`
+    : '';
+
+  card.innerHTML = `
+    <div class="card-glow"></div>
+    <div class="project-banner bg-gradient-6">
+      <div class="project-3d-badge"><i class="fa-brands fa-github"></i> ${lang}</div>
+      <div class="project-icon-large"><i class="fa-solid fa-code-branch"></i></div>
+    </div>
+    <div class="project-body">
+      <h3 class="project-title">${repo.name}</h3>
+      <p class="project-desc">${desc}</p>
+      <div class="project-tags">
+        <span class="tag">${lang}</span>
+        <span class="tag">GitHub</span>
+        ${starsTag}
+      </div>
+      <div class="project-actions">
+        <button class="btn btn-sm btn-primary inspect-project-btn" data-id="${repo.name}">
+          <i class="fa-solid fa-eye"></i> Details
+        </button>
+        ${liveBtn}
+        <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">
+          <i class="fa-brands fa-github"></i> Code
+        </a>
+      </div>
+    </div>
+  `;
+
+  projectDetails[repo.name] = {
+    title: repo.name,
+    badge: lang,
+    desc,
+    repo: repo.html_url,
+    live: repo.homepage || '',
+    tags: [lang, 'GitHub', ...(repo.topics || [])]
   };
 
-  inspectBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      playWarpSound();
-      const id = btn.getAttribute('data-id');
-      const details = projectDetails[id];
-      if (details && modal) {
-        if (modalTitle) modalTitle.textContent = details.title;
-        if (modalDesc) modalDesc.textContent = details.desc;
-        if (modalRepo) modalRepo.href = details.repo;
-
-        const tagsContainer = document.getElementById('modal-tags');
-        if (tagsContainer) {
-          tagsContainer.innerHTML = details.tags.map(t => `<span class="tag">${t}</span>`).join('');
-        }
-
-        modal.classList.remove('hidden');
-      }
-    });
-  });
-
-  if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
-  if (dismissBtn) dismissBtn.addEventListener('click', () => modal.classList.add('hidden'));
+  return card;
 }
 
 /* GitHub API Live Sync */
 async function initGitHubSync() {
   try {
-    const res = await fetch('https://api.github.com/users/vishnuvardhan077/repos');
-    if (!res.ok) return;
-    const repos = await res.json();
+    const [profileRes, reposRes] = await Promise.all([
+      fetch('https://api.github.com/users/vishnuvardhan077'),
+      fetch('https://api.github.com/users/vishnuvardhan077/repos?per_page=100&sort=updated')
+    ]);
+
+    if (profileRes.ok) {
+      const profile = await profileRes.json();
+      const repoCountEl = document.getElementById('stat-repo-count');
+      const syncStatusEl = document.getElementById('github-sync-status');
+      if (repoCountEl && typeof profile.public_repos === 'number') {
+        repoCountEl.textContent = `${profile.public_repos}`;
+      }
+      if (syncStatusEl && typeof profile.public_repos === 'number') {
+        syncStatusEl.innerHTML = `<i class="fa-brands fa-github"></i> Live Sync with GitHub API (vishnuvardhan077 • ${profile.public_repos} public repos)`;
+      }
+    }
+
+    if (!reposRes.ok) return;
+    const repos = await reposRes.json();
+    const grid = document.getElementById('projects-grid');
 
     repos.forEach(repo => {
+      if (repo.name === 'vishnuvardhan077') return;
+
       const card = document.querySelector(`.project-card[data-id="${repo.name}"]`);
       if (card) {
         const descEl = card.querySelector('.project-desc');
-        if (descEl && repo.description) {
+        if (descEl && repo.description && repo.description.toLowerCase() !== repo.name.toLowerCase()) {
           descEl.textContent = repo.description;
         }
 
         if (repo.stargazers_count > 0) {
           const tags = card.querySelector('.project-tags');
-          if (tags) {
+          if (tags && !tags.textContent.includes(`${repo.stargazers_count}`)) {
             tags.innerHTML += `<span class="tag"><i class="fa-solid fa-star" style="color:#f59e0b;"></i> ${repo.stargazers_count}</span>`;
           }
         }
+      } else if (grid) {
+        const newCard = createRepoCard(repo);
+        grid.insertBefore(newCard, grid.firstChild);
+        bindTiltCard(newCard);
+        attachMini3DToBanner(newCard.querySelector('.project-banner'));
       }
     });
   } catch (e) {
-    // Fallback gracefully
+    // Fallback gracefully to pre-rendered cards
   }
 }
 
