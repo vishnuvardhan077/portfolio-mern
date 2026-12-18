@@ -64,6 +64,9 @@ export function attachMini3DToBanner(banner) {
   } else if (projectType === 'Student_Course_Management_System') {
     geo = new THREE.OctahedronGeometry(1.3, 0);
     color = 0x8b5cf6;
+  } else if (projectType === 'cricket-chronicle') {
+    geo = new THREE.IcosahedronGeometry(1.25, 1);
+    color = 0x10b981;
   } else if (projectType === 'cricket-extension') {
     geo = new THREE.TorusGeometry(1, 0.35, 16, 100);
     color = 0x10b981;

@@ -13,6 +13,14 @@ import { getNextTheme } from './utils/themeManager.js';
 let currentThemeKey = 'dark';
 
 const projectDetails = {
+  'cricket-chronicle': {
+    title: 'cricket-chronicle',
+    badge: 'React App',
+    desc: 'Interactive React 18 & Vite cricket web application featuring player dossiers, career comparison tools, Dream XI team builder, formats & all-time records, timeline, and interactive quiz.',
+    repo: 'https://github.com/vishnuvardhan077/cricket-chronicle',
+    live: 'https://vishnuvardhan077.github.io/cricket-chronicle/',
+    tags: ['React 18', 'Vite', 'JavaScript', 'Lucide Icons', 'GitHub Pages']
+  },
   'portfolio-mern': {
     title: 'portfolio-mern',
     badge: '3D Portfolio',
