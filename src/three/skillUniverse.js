@@ -14,7 +14,7 @@ export const SKILL_DATA = [
   { id: 'htmlcss', name: 'HTML5 & CSS3', category: 'Frontend UI', level: '92%', icon: 'fa-brands fa-html5', projects: ['simple-calculator', 'portfolio-mern', 'cricket-extension'], color: 0xe34f26, desc: 'Semantic HTML5, responsive layouts, glassmorphism styling, animations, and clean UI design.' },
   { id: 'mysql', name: 'MySQL & MongoDB', category: 'Databases', level: '82%', icon: 'fa-solid fa-database', projects: ['Student_Course_Management_System', 'portfolio-mern'], color: 0x4479a1, desc: 'Relational SQL queries and schema design with MySQL alongside NoSQL document modeling in MongoDB.' },
   { id: 'extension', name: 'Chrome Extension V3', category: 'Browser Tooling', level: '85%', icon: 'fa-solid fa-puzzle-piece', projects: ['cricket-extension'], color: 0xec4899, desc: 'Manifest V3 extension development, background workers, storage API, and live dashboard widgets.' },
-  { id: 'git', name: 'Git & GitHub', category: 'Version Control', level: '88%', icon: 'fa-brands fa-github', projects: ['All 7+ GitHub Repos'], color: 0xf05032, desc: 'Branch workflows, GitHub Pages deployments, GitHub Actions CI/CD, and open repository management.' }
+  { id: 'git', name: 'Git & GitHub', category: 'Version Control', level: '88%', icon: 'fa-brands fa-github', projects: ['All 8+ GitHub Repos'], color: 0xf05032, desc: 'Branch workflows, GitHub Pages deployments, GitHub Actions CI/CD, and open repository management.' }
 ];
 
 let scene, camera, renderer;

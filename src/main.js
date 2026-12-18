@@ -62,10 +62,10 @@ const projectDetails = {
     tags: ['Java Core', 'Algorithms', 'Data Structures']
   },
   'cricket-extension': {
-    title: 'Cricket Hub Chrome Extension',
+    title: 'cricket-extension (Cricket Master Hub)',
     badge: 'Extension',
-    desc: 'Manifest V3 Google Chrome Extension delivering real-time cricket scores, team schedules, custom new tab widgets, and background notifications.',
-    repo: '',
+    desc: 'Manifest V3 Google Chrome Extension delivering a custom New Tab scoreboard dashboard, match quizzes, reflex game, and background notifications.',
+    repo: 'https://github.com/vishnuvardhan077/cricket-extension',
     live: '',
     tags: ['JavaScript ES6+', 'Manifest V3', 'HTML5/CSS3', 'Storage API']
   }
