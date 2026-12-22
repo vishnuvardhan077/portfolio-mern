@@ -620,15 +620,114 @@ function init3DStudioSection() {
 /* Contact Form Submission */
 function initContactForm() {
   const form = document.getElementById('contact-form');
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const statusEl = document.getElementById('contact-status');
+  const directMailtoLink = document.getElementById('direct-mailto-link');
 
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  const RECIPIENT_EMAIL = 'venkatavishnureddy122@gmail.com';
+  const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+
+  function buildMailtoHref(name, email, subject, message) {
+    const mailSubject = encodeURIComponent(subject || 'Portfolio Contact');
+    const mailBody = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+    );
+    return `mailto:${RECIPIENT_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+  }
+
+  function setStatus(type, htmlContent) {
+    if (!statusEl) return;
+    statusEl.className = `contact-status ${type}`;
+    statusEl.innerHTML = htmlContent;
+  }
+
+  if (directMailtoLink) {
+    directMailtoLink.addEventListener('click', () => {
+      const name = (document.getElementById('contact-name')?.value || '').trim();
+      const email = (document.getElementById('contact-email')?.value || '').trim();
+      const subject = (document.getElementById('contact-subject')?.value || '').trim();
+      const message = (document.getElementById('contact-message')?.value || '').trim();
+      if (name || email || subject || message) {
+        directMailtoLink.href = buildMailtoHref(name, email, subject, message);
+      }
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    playWarpSound();
-    triggerParticleBurst();
-    showToast('🚀 Message sent to Vishnu!');
-    form.reset();
+
+    const name = (document.getElementById('contact-name')?.value || '').trim();
+    const email = (document.getElementById('contact-email')?.value || '').trim();
+    const subject = (document.getElementById('contact-subject')?.value || '').trim();
+    const message = (document.getElementById('contact-message')?.value || '').trim();
+    const honey = form.querySelector('input[name="_honey"]')?.value || '';
+
+    if (honey) return;
+
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+    }
+    if (statusEl) statusEl.className = 'contact-status hidden';
+
+    try {
+      const response = await fetch(FORMSUBMIT_AJAX_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _replyto: email,
+          subject,
+          _subject: `Portfolio Message: ${subject}`,
+          message,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      const isSuccess = response.ok && (data.success === true || data.success === 'true');
+
+      if (!isSuccess) {
+        throw new Error(data.message || 'Email service returned an error.');
+      }
+
+      playWarpSound();
+      triggerParticleBurst();
+      showToast('Message delivered to Vishnu’s email!');
+      setStatus(
+        'success',
+        '<i class="fa-solid fa-circle-check"></i> Message sent! Vishnu will receive your message at <strong>venkatavishnureddy122@gmail.com</strong>.'
+      );
+      form.reset();
+    } catch (err) {
+      const mailtoHref = buildMailtoHref(name, email, subject, message);
+      showToast('Opening email fallback...');
+      if (statusEl) {
+        statusEl.className = 'contact-status error';
+        statusEl.replaceChildren();
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        const textNode = document.createTextNode(' Direct form delivery could not complete right now. ');
+        const link = document.createElement('a');
+        link.href = mailtoHref;
+        link.textContent = 'Click here to send via your Email App';
+        statusEl.append(icon, textNode, link, document.createTextNode('.'));
+      }
+      window.location.href = mailtoHref;
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+      }
+    }
   });
 }
 
