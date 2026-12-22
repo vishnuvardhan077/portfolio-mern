@@ -14,8 +14,8 @@
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
-  <script type="module" crossorigin src="./assets/index-CzRdnYqs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-MSdvkJlU.css">
+  <script type="module" crossorigin src="./assets/index-B7PkzVV0.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BO57cTJA.css">
 </head>
 <body class="theme-cyberpunk">
   <!-- Welcome Portal Overlay -->
@@ -727,31 +727,41 @@
         </div>
 
         <!-- Contact Form -->
-        <form class="contact-form glass-panel" id="contact-form">
+        <form class="contact-form glass-panel" id="contact-form" action="https://formsubmit.co/venkatavishnureddy122@gmail.com" method="POST">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+
           <div class="form-row">
             <div class="form-group">
               <label for="contact-name">Your Name</label>
-              <input type="text" id="contact-name" placeholder="John Doe" required />
+              <input type="text" id="contact-name" name="name" placeholder="John Doe" required />
             </div>
             <div class="form-group">
               <label for="contact-email">Your Email</label>
-              <input type="email" id="contact-email" placeholder="john@example.com" required />
+              <input type="email" id="contact-email" name="email" placeholder="john@example.com" required />
             </div>
           </div>
 
           <div class="form-group">
             <label for="contact-subject">Subject</label>
-            <input type="text" id="contact-subject" placeholder="Project Collaboration / Hello" required />
+            <input type="text" id="contact-subject" name="subject" placeholder="Project Collaboration / Hello" required />
           </div>
 
           <div class="form-group">
             <label for="contact-message">Message</label>
-            <textarea id="contact-message" rows="5" placeholder="Write your message here..." required></textarea>
+            <textarea id="contact-message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary btn-glow btn-block" id="contact-submit-btn">
             <i class="fa-solid fa-paper-plane"></i> Send Message
           </button>
+
+          <div id="contact-status" class="contact-status hidden" role="status" aria-live="polite"></div>
+
+          <p class="contact-direct-note">
+            Prefer your own mail app? <a href="mailto:venkatavishnureddy122@gmail.com" id="direct-mailto-link">Email venkatavishnureddy122@gmail.com directly</a>
+          </p>
         </form>
       </div>
     </div>
