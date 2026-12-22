@@ -628,7 +628,7 @@ function initContactForm() {
   if (!form) return;
 
   const RECIPIENT_EMAIL = 'venkatavishnureddy122@gmail.com';
-  const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+  const FORM_ENDPOINT = 'https://splitforms.com/f/kl_vcqvcs36pgm4967usr2q';
 
   function getFormFields() {
     return {
@@ -708,9 +708,8 @@ function initContactForm() {
     e.preventDefault();
 
     const { name, email, subject, message } = getFormFields();
-    const honey = form.querySelector('input[name="_honey"]')?.value || '';
-
-    if (honey) return;
+    const botcheck = form.querySelector('input[name="botcheck"]');
+    if (botcheck && botcheck.checked) return;
 
     const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) {
@@ -719,39 +718,24 @@ function initContactForm() {
     }
     setStatus('success', '<i class="fa-solid fa-paper-plane"></i> Sending your message to Vishnu...');
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
-      const response = await fetch(FORMSUBMIT_AJAX_URL, {
+      const response = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json'
         },
-        body: JSON.stringify({
-          name,
-          email,
-          _replyto: email,
-          subject,
-          _subject: `Portfolio Message: ${subject}`,
-          message,
-          _template: 'table',
-          _captcha: 'false'
-        })
+        body: new FormData(form),
+        signal: controller.signal
       });
 
       const data = await response.json().catch(() => ({}));
       const isSuccess = response.ok && (data.success === true || data.success === 'true');
 
       if (!isSuccess) {
-        const msg = String(data.message || '');
-        if (/activat/i.test(msg)) {
-          showToast('Form activation needed in Gmail');
-          renderFallbackStatus(
-            'FormSubmit sent a one-time "Activate Form" email to venkatavishnureddy122@gmail.com (check Inbox/Spam). Meanwhile, you can also:',
-            name, email, subject, message
-          );
-          return;
-        }
-        throw new Error(msg || 'Email service returned an error.');
+        throw new Error(data.message || 'Email service returned an error.');
       }
 
       playWarpSound();
@@ -769,6 +753,7 @@ function initContactForm() {
         name, email, subject, message
       );
     } finally {
+      clearTimeout(timeoutId);
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalBtnHtml;

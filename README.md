@@ -36,7 +36,7 @@ An interactive **3D WebGL Developer Portfolio** built by **Vishnu Vardhan (`vish
   - Features mini 3D WebGL models on each project card and syncs automatically with `vishnuvardhan077` repositories (`cricket-chronicle`, `portfolio-mern`, `cricket-extension`, `simple-calculator`, `bank_management_system`, `Student_Course_Management_System`, `Mini-project`, `java-project`).
 
 - ✉️ **Direct Email Contact Form**:
-  - Sends visitor messages directly to `venkatavishnureddy122@gmail.com` via FormSubmit AJAX with a pre-filled `mailto:` fallback.
+  - Sends visitor messages directly to `venkatavishnureddy122@gmail.com` via Splitforms with a pre-filled Gmail Web and `mailto:` fallback.
 
 - 🎵 **Web Audio Synth & Single-Button Theme Switcher**:
   - Built-in Web Audio API sound effects and 7 switchable dark palettes (`Cyan Dark`, `Neon Violet`, `Emerald Green`, `Pitch Black`, `Solar Amber`, `Crimson Red`, `Midnight Blue`).
@@ -47,7 +47,7 @@ An interactive **3D WebGL Developer Portfolio** built by **Vishnu Vardhan (`vish
 
 - **Frontend & 3D**: Three.js, WebGL, JavaScript (ES6+), HTML5, CSS3
 - **Bundler & Deployment**: Vite v6, GitHub Actions, GitHub Pages
-- **Integrations**: GitHub REST API, FormSubmit, FontAwesome 6, Web Audio API
+- **Integrations**: GitHub REST API, Splitforms, FontAwesome 6, Web Audio API
 
 ---
 
