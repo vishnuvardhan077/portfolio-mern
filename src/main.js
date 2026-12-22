@@ -623,11 +623,21 @@ function initContactForm() {
   const submitBtn = document.getElementById('contact-submit-btn');
   const statusEl = document.getElementById('contact-status');
   const directMailtoLink = document.getElementById('direct-mailto-link');
+  const directGmailLink = document.getElementById('direct-gmail-link');
 
   if (!form) return;
 
   const RECIPIENT_EMAIL = 'venkatavishnureddy122@gmail.com';
   const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+
+  function getFormFields() {
+    return {
+      name: (document.getElementById('contact-name')?.value || '').trim(),
+      email: (document.getElementById('contact-email')?.value || '').trim(),
+      subject: (document.getElementById('contact-subject')?.value || '').trim(),
+      message: (document.getElementById('contact-message')?.value || '').trim()
+    };
+  }
 
   function buildMailtoHref(name, email, subject, message) {
     const mailSubject = encodeURIComponent(subject || 'Portfolio Contact');
@@ -637,20 +647,59 @@ function initContactForm() {
     return `mailto:${RECIPIENT_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
   }
 
+  function buildGmailHref(name, email, subject, message) {
+    const mailSubject = encodeURIComponent(subject || 'Portfolio Contact');
+    const mailBody = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+    );
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${RECIPIENT_EMAIL}&su=${mailSubject}&body=${mailBody}`;
+  }
+
   function setStatus(type, htmlContent) {
     if (!statusEl) return;
     statusEl.className = `contact-status ${type}`;
     statusEl.innerHTML = htmlContent;
   }
 
+  function renderFallbackStatus(noticeText, name, email, subject, message) {
+    if (!statusEl) return;
+    statusEl.className = 'contact-status error';
+    statusEl.replaceChildren();
+
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-triangle-exclamation';
+
+    const text = document.createTextNode(` ${noticeText} `);
+
+    const gmailLink = document.createElement('a');
+    gmailLink.href = buildGmailHref(name, email, subject, message);
+    gmailLink.target = '_blank';
+    gmailLink.rel = 'noopener noreferrer';
+    gmailLink.textContent = 'Send via Gmail Web';
+
+    const sep = document.createTextNode(' · ');
+
+    const mailtoLink = document.createElement('a');
+    mailtoLink.href = buildMailtoHref(name, email, subject, message);
+    mailtoLink.textContent = 'Open Mail App';
+
+    statusEl.append(icon, text, gmailLink, sep, mailtoLink, document.createTextNode('.'));
+  }
+
   if (directMailtoLink) {
     directMailtoLink.addEventListener('click', () => {
-      const name = (document.getElementById('contact-name')?.value || '').trim();
-      const email = (document.getElementById('contact-email')?.value || '').trim();
-      const subject = (document.getElementById('contact-subject')?.value || '').trim();
-      const message = (document.getElementById('contact-message')?.value || '').trim();
+      const { name, email, subject, message } = getFormFields();
       if (name || email || subject || message) {
         directMailtoLink.href = buildMailtoHref(name, email, subject, message);
+      }
+    });
+  }
+
+  if (directGmailLink) {
+    directGmailLink.addEventListener('click', () => {
+      const { name, email, subject, message } = getFormFields();
+      if (name || email || subject || message) {
+        directGmailLink.href = buildGmailHref(name, email, subject, message);
       }
     });
   }
@@ -658,10 +707,7 @@ function initContactForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const name = (document.getElementById('contact-name')?.value || '').trim();
-    const email = (document.getElementById('contact-email')?.value || '').trim();
-    const subject = (document.getElementById('contact-subject')?.value || '').trim();
-    const message = (document.getElementById('contact-message')?.value || '').trim();
+    const { name, email, subject, message } = getFormFields();
     const honey = form.querySelector('input[name="_honey"]')?.value || '';
 
     if (honey) return;
@@ -671,7 +717,7 @@ function initContactForm() {
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
     }
-    if (statusEl) statusEl.className = 'contact-status hidden';
+    setStatus('success', '<i class="fa-solid fa-paper-plane"></i> Sending your message to Vishnu...');
 
     try {
       const response = await fetch(FORMSUBMIT_AJAX_URL, {
@@ -696,7 +742,16 @@ function initContactForm() {
       const isSuccess = response.ok && (data.success === true || data.success === 'true');
 
       if (!isSuccess) {
-        throw new Error(data.message || 'Email service returned an error.');
+        const msg = String(data.message || '');
+        if (/activat/i.test(msg)) {
+          showToast('Form activation needed in Gmail');
+          renderFallbackStatus(
+            'FormSubmit sent a one-time "Activate Form" email to venkatavishnureddy122@gmail.com (check Inbox/Spam). Meanwhile, you can also:',
+            name, email, subject, message
+          );
+          return;
+        }
+        throw new Error(msg || 'Email service returned an error.');
       }
 
       playWarpSound();
@@ -708,20 +763,11 @@ function initContactForm() {
       );
       form.reset();
     } catch (err) {
-      const mailtoHref = buildMailtoHref(name, email, subject, message);
-      showToast('Opening email fallback...');
-      if (statusEl) {
-        statusEl.className = 'contact-status error';
-        statusEl.replaceChildren();
-        const icon = document.createElement('i');
-        icon.className = 'fa-solid fa-triangle-exclamation';
-        const textNode = document.createTextNode(' Direct form delivery could not complete right now. ');
-        const link = document.createElement('a');
-        link.href = mailtoHref;
-        link.textContent = 'Click here to send via your Email App';
-        statusEl.append(icon, textNode, link, document.createTextNode('.'));
-      }
-      window.location.href = mailtoHref;
+      showToast('Use Gmail Web or Mail App below');
+      renderFallbackStatus(
+        'Direct form delivery could not complete right now.',
+        name, email, subject, message
+      );
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
