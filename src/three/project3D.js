@@ -52,7 +52,10 @@ export function attachMini3DToBanner(banner) {
   scene.add(light);
 
   let geo, color;
-  if (projectType === 'portfolio-mern') {
+  if (projectType === 'swing-socket-chat') {
+    geo = new THREE.TorusKnotGeometry(0.8, 0.24, 96, 16);
+    color = 0xf59e0b;
+  } else if (projectType === 'portfolio-mern') {
     geo = new THREE.BoxGeometry(1.4, 1.4, 1.4);
     color = 0x06b6d4;
   } else if (projectType === 'simple-calculator') {

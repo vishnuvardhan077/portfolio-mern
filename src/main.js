@@ -13,6 +13,14 @@ import { getNextTheme } from './utils/themeManager.js';
 let currentThemeKey = 'dark';
 
 const projectDetails = {
+  'swing-socket-chat': {
+    title: 'SwingSocket Chat',
+    badge: 'Java Swing',
+    desc: 'Two-way desktop chat application built with Java Swing and TCP sockets. Features non-blocking background networking, live status updates, timestamps, word wrapping, auto-scroll, reconnect support, clean exit handling, and automated GitHub Actions builds publishing runnable JARs.',
+    repo: 'https://github.com/vishnuvardhan077/swing-socket-chat',
+    live: 'https://github.com/vishnuvardhan077/swing-socket-chat/releases/tag/v1.0.0',
+    tags: ['Java', 'Swing', 'TCP Sockets', 'GitHub Actions', 'v1.0.0 Release']
+  },
   'cricket-chronicle': {
     title: 'cricket-chronicle',
     badge: 'React App',
